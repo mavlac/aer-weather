@@ -30,7 +30,8 @@
 					<controls:SettingsCard Header="Weather forecasts provider"
 										   Description="Select a service for getting weather forecasts">
 						<controls:SettingsCard.HeaderIcon>
-							<FontIcon Glyph="&#xE968;" /><!-- Network Icon -->
+							<!-- Network Icon -->
+							<FontIcon Glyph="&#xE968;" />
 						</controls:SettingsCard.HeaderIcon>
 						<ComboBox x:Name="WeatherProviderSelector"
 								  SelectionChanged="WeatherProviderSelector_SelectionChanged"
@@ -50,7 +51,8 @@
 					<controls:SettingsCard Header="Units"
 										   Description="Show temperature measurements in">
 						<controls:SettingsCard.HeaderIcon>
-							<FontIcon Glyph="&#xECC6;" /><!-- Unit (Ruler) Icon -->
+							<!-- Unit (Ruler) Icon -->
+							<FontIcon Glyph="&#xECC6;" />
 						</controls:SettingsCard.HeaderIcon>
 						<controls:Segmented Name="TempUnitSelector"
 											SelectionChanged="TempUnitSelector_SelectionChanged"
@@ -70,16 +72,35 @@
 						<ComboBox x:Name="AppThemeSelector"
 								  SelectionChanged="AppThemeSelector_SelectionChanged"
 								  Width="200">
-							<ComboBoxItem Name="AppThemeLight" Content="Light" Tag="Light" />
-							<ComboBoxItem Name="AppThemeDark" Content="Dark" Tag="Dark" />
-							<ComboBoxItem Name="AppThemeDefault" Content="Use system setting" Tag="Default" />
+							<ComboBoxItem Name="AppThemeLight" Tag="Light">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<!-- Brightness Icon -->
+									<FontIcon Glyph="&#xE706;" FontSize="16" />
+									<TextBlock Text="Light" />
+								</StackPanel>
+							</ComboBoxItem>
+							<ComboBoxItem Name="AppThemeDark" Tag="Dark">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<!-- QuietHours Icon -->
+									<FontIcon Glyph="&#xE708;" FontSize="15" />
+									<TextBlock Text="Dark" />
+								</StackPanel>
+							</ComboBoxItem>
+							<ComboBoxItem Name="AppThemeDefault" Tag="Default">
+								<StackPanel Orientation="Horizontal" Spacing="8">
+									<!-- System Icon -->
+									<FontIcon Glyph="&#xE770;" FontSize="17" />
+									<TextBlock Text="Use system setting" />
+								</StackPanel>
+							</ComboBoxItem>
 						</ComboBox>
 					</controls:SettingsCard>
 					
 					<controls:SettingsCard Header="Accent Color"
 										   Description="See your change the next time you start the app" >
 						<controls:SettingsCard.HeaderIcon>
-							<FontIcon Glyph="&#xE790;" Width="20" Height="20"/><!-- Color (Palette) Icon -->
+							<!-- Color (Palette) Icon -->
+							<FontIcon Glyph="&#xE790;" Width="20" Height="20"/>
 						</controls:SettingsCard.HeaderIcon>
 						<StackPanel Orientation="Horizontal">
 							<Button x:Name="RestartAppButton"
@@ -91,7 +112,8 @@
 									Width="36"
 									Visibility="Collapsed"
 									ToolTipService.ToolTip="Restart the Application">
-								<FontIcon Glyph="&#xE72C;" Width="20" Height="20" FontSize="14"/><!-- Refresh Icon -->
+								<!-- Refresh Icon -->
+								<FontIcon Glyph="&#xE72C;" Width="20" Height="20" FontSize="14"/>
 							</Button>
 							<ComboBox x:Name="AccentColorSelector"
 									  SelectionChanged="AccentColorSelector_SelectionChanged"
@@ -105,7 +127,8 @@
 					<controls:SettingsCard Header="Thicker line"
 										   Description="Use a bolder line style for the chart">
 						<controls:SettingsCard.HeaderIcon>
-							<FontIcon Glyph="&#xE771;" /><!-- Personalize Icon -->
+							<!-- Personalize Icon -->
+							<FontIcon Glyph="&#xE771;" />
 						</controls:SettingsCard.HeaderIcon>
 						<ToggleSwitch x:Name="ThickLineToggle"
 									  IsOn="{x:Bind IsThickLineEnabled, Mode=TwoWay}"
@@ -133,7 +156,8 @@
 												   Header="GitHub repository"
 												   DataContext="{StaticResource GitHubRepositoryURL}">
 								<controls:SettingsCard.ActionIcon>
-									<FontIcon Glyph="&#xE8A7;" /><!-- OpenInNewWindow Icon -->
+									<!-- OpenInNewWindow Icon -->
+									<FontIcon Glyph="&#xE8A7;" />
 								</controls:SettingsCard.ActionIcon>
 							</controls:SettingsCard>
 							<controls:SettingsCard Click="HyperlinkSettingsCard_Click"
@@ -141,7 +165,8 @@
 												   Header="Privacy statement"
 												   DataContext="{StaticResource PrivacyStatementURL}">
 								<controls:SettingsCard.ActionIcon>
-									<FontIcon Glyph="&#xE8A7;" /><!-- OpenInNewWindow Icon -->
+									<!-- OpenInNewWindow Icon -->
+									<FontIcon Glyph="&#xE8A7;" />
 								</controls:SettingsCard.ActionIcon>
 							</controls:SettingsCard>
 							<controls:SettingsCard HorizontalContentAlignment="Left"
