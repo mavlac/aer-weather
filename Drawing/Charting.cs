@@ -25,8 +25,8 @@ namespace Aer.Drawing
 
 		public static void DrawChart(CanvasDrawingSession ds, Size size, List<HourlyForecast> hourly, DataMode dataMode, Theme theme, bool transparentBackground)
 		{
-			ds.Antialiasing = CanvasAntialiasing.Antialiased;
-			ds.TextAntialiasing = CanvasTextAntialiasing.Auto;
+			// Set True to draw visual helpers for debugging chart layout
+			bool visualDebug = false;
 
 			// Responsivity
 			float width = (float)size.Width;
@@ -124,16 +124,14 @@ namespace Aer.Drawing
 
 			// Scaling and Range
 			float hourWidth = width / (hourly.Count - 1);
-
+			
+			// Paddings are to limit the chart spline within
 			float paddingBottom = Math.Max(100f, height * 0.33f);
 			float paddingTop = Math.Max(35f, (height - paddingBottom) * 0.22f);
-			// Debug visualise paddings
-			//ds.DrawLine(0f, chart.Y(paddingBottom), width, chart.Y(paddingBottom), Colors.Orange, 0.5f);
-			//ds.DrawLine(0f, chart.Y(height - paddingTop), width, chart.Y(height - paddingTop), Colors.Orange, 0.5f);
 			// Total temperature tempRange
 			float tempRange = maxTemp - minTemp;
 			if (tempRange < 0.1f) tempRange = 0.1f; // avoid division by zero
-													// How tall one degree is in pixels
+			// How tall one degree is in pixels
 			float degreeHeight = (height - (paddingTop + paddingBottom)) / tempRange;
 			// Actual position of 0 °C based on data range
 			float dataZeroY = (0 - minTemp) * degreeHeight + paddingBottom;
@@ -156,6 +154,8 @@ namespace Aer.Drawing
 
 
 			// Drawing
+			ds.Antialiasing = CanvasAntialiasing.Antialiased;
+			ds.TextAntialiasing = CanvasTextAntialiasing.Auto;
 
 			// Background - opacity is optional and not used in app window
 			ds.Clear(transparentBackground ? Colors.Transparent : pageBackgroungColor);
@@ -200,6 +200,14 @@ namespace Aer.Drawing
 			// Choose draw colors. When apparent temperature spline is shown we use muted variants
 			Color rainBarDrawColor = (dataMode is DataMode.Apparent) ? rainBarMutedColor : rainBarColor;
 			Color snowBarDrawColor = (dataMode is DataMode.Apparent) ? snowBarMutedColor : snowBarColor;
+			const float barBottom = 60f;
+			const float minBarHeight = 0.15f;
+			float maxBarHeight = height - barBottom - 1;
+			if (visualDebug)
+			{
+				ds.DrawLine(0f, chart.Y(barBottom), width, chart.Y(barBottom), Colors.Blue, 0.5f);
+				ds.DrawLine(0f, chart.Y(barBottom + maxBarHeight), width, chart.Y(barBottom + maxBarHeight), Colors.Blue, 0.5f);
+			}
 			for (int i = 0; i < hourly.Count; i++)
 			{
 				float rain = (float)hourly[i].Rain;
@@ -210,18 +218,18 @@ namespace Aer.Drawing
 				bool drawSnowBar = snow > float.Epsilon;
 				float x = hourWidth * i + rainSnowBarGutter;
 				float barWidth = hourWidth - rainSnowBarGutter;
-				const float bottomLineY = 60f;
-				const float minBarHeight = 0.15f;
 				float rainBarHeight = (rainRounded + minBarHeight) * (height * rainBarHeightMultiplier);
+				rainBarHeight = MathF.Min(rainBarHeight, maxBarHeight);
 				float snowBarHeight = (snowRounded + minBarHeight) * (height * snowBarHeightMultiplier);
+				snowBarHeight = MathF.Min(snowBarHeight, maxBarHeight);
 				bool drawSnowBarDot = (theme is Theme.Light) && drawSnowBar;
 				if (drawRainBar && !drawSnowBar)
 				{
-					ds.FillRoundedRectangle(x, chart.Y(bottomLineY), barWidth, -rainBarHeight, rainSnowBarCornerRadius, rainSnowBarCornerRadius, rainBarDrawColor);
+					ds.FillRoundedRectangle(x, chart.Y(barBottom), barWidth, -rainBarHeight, rainSnowBarCornerRadius, rainSnowBarCornerRadius, rainBarDrawColor);
 				}
 				else if (drawSnowBar && !drawRainBar)
 				{
-					ds.FillRoundedRectangle(x, chart.Y(bottomLineY), barWidth, -snowBarHeight, rainSnowBarCornerRadius, rainSnowBarCornerRadius, snowBarDrawColor);
+					ds.FillRoundedRectangle(x, chart.Y(barBottom), barWidth, -snowBarHeight, rainSnowBarCornerRadius, rainSnowBarCornerRadius, snowBarDrawColor);
 				}
 				else if (drawRainBar && drawSnowBar)
 				{
@@ -229,9 +237,9 @@ namespace Aer.Drawing
 					(float height, Color color) backBar = rain > snow ? (rainBarHeight, rainBarDrawColor) : (snowBarHeight, snowBarDrawColor);
 					(float height, Color color) frontBar = rain > snow ? (snowBarHeight, snowBarDrawColor) : (rainBarHeight, rainBarDrawColor);
 					// Higher back one
-					ds.FillRoundedRectangle(x, chart.Y(bottomLineY), barWidth, -backBar.height, rainSnowBarCornerRadius, rainSnowBarCornerRadius, backBar.color);
+					ds.FillRoundedRectangle(x, chart.Y(barBottom), barWidth, -backBar.height, rainSnowBarCornerRadius, rainSnowBarCornerRadius, backBar.color);
 					// And the smaller front one is striped
-					DrawStripedBar(ds, x, chart.Y(bottomLineY), barWidth, -frontBar.height, rainSnowBarCornerRadius, rainBarDrawColor, snowBarDrawColor);
+					DrawStripedBar(ds, x, chart.Y(barBottom), barWidth, -frontBar.height, rainSnowBarCornerRadius, rainBarDrawColor, snowBarDrawColor);
 					
 					// Snow bar dot only if both bar overlaying and snow is back and significantly higher than rain
 					drawSnowBarDot = drawSnowBarDot && snowBarHeight > rainBarHeight + 4;
@@ -240,7 +248,7 @@ namespace Aer.Drawing
 				if (drawSnowBarDot)
 				{
 					// Light theme snow bars needs to have a dot in order to be visible
-					float lineCapY = bottomLineY + snowBarHeight;
+					float lineCapY = barBottom + snowBarHeight;
 					ds.FillCircle(x + barWidth / 2f, chart.Y(lineCapY), snowBarDotRadius, rainBarDrawColor);
 				}
 			}
@@ -395,6 +403,13 @@ namespace Aer.Drawing
 					previousPrintedLow = day;
 				if (printHigh)
 					previousPrintedHigh = day;
+			}
+
+			// Helpers drawn above
+			if (visualDebug)
+			{
+				ds.DrawLine(0f, chart.Y(paddingBottom), width, chart.Y(paddingBottom), Colors.Orange, 0.5f);
+				ds.DrawLine(0f, chart.Y(height - paddingTop), width, chart.Y(height - paddingTop), Colors.Orange, 0.5f);
 			}
 		}
 
