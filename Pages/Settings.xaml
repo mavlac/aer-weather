@@ -259,9 +259,13 @@
 							<StackPanel Orientation="Horizontal">
 								<!-- Share Icon -->
 								<FontIcon Glyph="&#xE72D;"
-									  FontSize="15"
-									  Margin="0,0,8,0"/>
+										  FontSize="15"
+										  Margin="0,0,8,0"/>
 								<TextBlock Text="Share this app" />
+								<!-- Chevron Right Icon -->
+								<FontIcon Glyph="&#xE76C;"
+										  FontSize="10"
+										  Margin="6,3,0,0"/>
 							</StackPanel>
 						</HyperlinkButton>
 						<HyperlinkButton Click="HyperlinkButton_Click"
@@ -269,8 +273,8 @@
 							<StackPanel Orientation="Horizontal">
 								<!-- Bug Icon -->
 								<FontIcon Glyph="&#xEBE8;"
-									  FontSize="15"
-									  Margin="0,0,8,0"/>
+										  FontSize="15"
+										  Margin="0,0,8,0"/>
 								<TextBlock Text="Report a bug" />
 							</StackPanel>
 						</HyperlinkButton>
