@@ -3,10 +3,12 @@ using Aer.Utils;
 using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Linq;
 using Windows.ApplicationModel;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.Storage;
 using Windows.System;
@@ -326,7 +328,43 @@ namespace Aer.Pages
 		}
 		#endregion
 
+		#region Share
 		private void ShareButton_Click(object sender, RoutedEventArgs e)
+		{
+			var menu = new MenuFlyout();
+			var copyLinkItem = new MenuFlyoutItem
+			{
+				Text = "Copy link",
+				Icon = new SymbolIcon(Symbol.Copy)
+			};
+			copyLinkItem.Click += CopyShareLink_Click;
+			menu.Items.Add(copyLinkItem);
+
+			var moreOptionsItem = new MenuFlyoutItem
+			{
+				Text = "More options...",
+				Icon = new SymbolIcon(Symbol.Share)
+			};
+			moreOptionsItem.Click += ShowShareDialog_Click;
+			menu.Items.Add(moreOptionsItem);
+
+			menu.ShowAt(
+				(FrameworkElement)sender,
+				new FlyoutShowOptions
+				{
+					Placement = FlyoutPlacementMode.RightEdgeAlignedTop
+				});
+		}
+
+		private void CopyShareLink_Click(object sender, RoutedEventArgs e)
+		{
+			var package = new DataPackage();
+			package.SetText((string)Application.Current.Resources["WebStoreURL"]);
+			Clipboard.SetContent(package);
+			Clipboard.Flush();
+		}
+
+		private void ShowShareDialog_Click(object sender, RoutedEventArgs e)
 		{
 			ShareHelper.ShowShare(
 				App.MainWindow,
@@ -334,5 +372,6 @@ namespace Aer.Pages
 				(string)Application.Current.Resources["AppDescription"],
 				new Uri((string)Application.Current.Resources["WebStoreURL"]));
 		}
+		#endregion
 	}
 }
