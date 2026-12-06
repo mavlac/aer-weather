@@ -13,11 +13,29 @@ namespace Aer.Utils
 {
 	internal class WindowUtils
 	{
+		/// <summary>
+		/// Remember the system theme at startup, so when user changes the app theme, we can compare it with the system theme.
+		/// </summary>
+		internal static ApplicationTheme SystemStartTheme { get; private set; }
+		/// <summary>
+		/// Remember the state of application start, so when accent color setting is changed, restart button can appear.
+		/// </summary>
+		internal static bool StartedUsingSystemAccentColor { get; private set; }
+
 		public static AppWindow? GetAppWindow(Window window)
 		{
 			var hwnd = WindowNative.GetWindowHandle(window);
 			var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
 			return AppWindow.GetFromWindowId(windowId);
+		}
+
+		internal static void Initialize()
+		{
+			// Save the system theme at startup
+			SystemStartTheme = App.Current.RequestedTheme;
+
+			// Save the state of system accent color usage at startup
+			StartedUsingSystemAccentColor = Preferences.UseSystemAccentColor;
 		}
 
 		internal static void SetAppIcon(Window window)
@@ -96,7 +114,7 @@ namespace Aer.Utils
 				// User selection: Dark
 				ElementTheme.Dark => ElementTheme.Dark,
 				// User selection: System default, so we use the system theme saved at startup
-				ElementTheme.Default => App.SystemStartTheme switch
+				ElementTheme.Default => SystemStartTheme switch
 				{
 					ApplicationTheme.Light => ElementTheme.Light,
 					ApplicationTheme.Dark => ElementTheme.Dark,

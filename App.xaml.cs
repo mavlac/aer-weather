@@ -16,15 +16,6 @@ namespace Aer
 	{
 		internal static MainWindow MainWindow { get; private set; } = null!;
 
-		/// <summary>
-		/// Remember the system theme at startup, so when user changes the app theme, we can compare it with the system theme.
-		/// </summary>
-		internal static ApplicationTheme SystemStartTheme { get; private set; }
-		/// <summary>
-		/// Remember the state of application start, so when accent color setting is changed, restart button can appear.
-		/// </summary>
-		internal static bool StartedUsingSystemAccentColor { get; private set; }
-
 		private static readonly CancellationTokenSource s_shutdownCts = new();
 		public static CancellationToken ShutdownToken => s_shutdownCts.Token;
 
@@ -38,10 +29,9 @@ namespace Aer
 		{
 			Preferences.Load();
 
-			// Remember the system theme at startup, so when user changes the app theme, we can compare it with the system theme.
-			SystemStartTheme = RequestedTheme;
+			WindowUtils.Initialize();
 
-			// If the theme is "System Settings", let the system handle it.
+			// If the user selected theme is "System Settings", let the system handle it.
 			// Otherwise, set the requested theme to the user preference.
 			// Needs to be done before InitializeComponent() to avoid a brief flash of the default theme.
 			if (Preferences.AppTheme != ElementTheme.Default)
@@ -72,8 +62,7 @@ namespace Aer
 			WeatherDataCache.Initialize();
 			WeatherDataCache.CleanupRecords();
 
-			WindowUtils.ApplyAccentColor(); // Before the Window is created
-			StartedUsingSystemAccentColor = Preferences.UseSystemAccentColor;
+			WindowUtils.ApplyAccentColor();
 
 			MainWindow = new MainWindow();
 
