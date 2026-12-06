@@ -88,8 +88,22 @@ namespace Aer.Utils
 		{
 			if (window.Content is not FrameworkElement rootElement)
 				throw new InvalidOperationException("Window content is not a FrameworkElement.");
-			
-			rootElement.RequestedTheme = Preferences.AppTheme;
+
+			rootElement.RequestedTheme = Preferences.AppTheme switch
+			{
+				// User selection: Light
+				ElementTheme.Light => ElementTheme.Light,
+				// User selection: Dark
+				ElementTheme.Dark => ElementTheme.Dark,
+				// User selection: System default, so we use the system theme saved at startup
+				ElementTheme.Default => App.SystemStartTheme switch
+				{
+					ApplicationTheme.Light => ElementTheme.Light,
+					ApplicationTheme.Dark => ElementTheme.Dark,
+					_ => throw new NotImplementedException()
+				},
+				_ => throw new NotImplementedException()
+			};
 
 			ApplyTitleBarTheme(window);
 			ApplyAccentColor(); // This needs to reassign colors based on theme

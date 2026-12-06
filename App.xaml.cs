@@ -15,7 +15,11 @@ namespace Aer
 	public partial class App : Application
 	{
 		internal static MainWindow MainWindow { get; private set; } = null!;
-		
+
+		/// <summary>
+		/// Remember the system theme at startup, so when user changes the app theme, we can compare it with the system theme.
+		/// </summary>
+		internal static ApplicationTheme SystemStartTheme { get; private set; }
 		/// <summary>
 		/// Remember the state of application start, so when accent color setting is changed, restart button can appear.
 		/// </summary>
@@ -32,6 +36,24 @@ namespace Aer
 		/// </summary>
 		public App()
 		{
+			Preferences.Load();
+
+			// Remember the system theme at startup, so when user changes the app theme, we can compare it with the system theme.
+			SystemStartTheme = RequestedTheme;
+
+			// If the theme is "System Settings", let the system handle it.
+			// Otherwise, set the requested theme to the user preference.
+			// Needs to be done before InitializeComponent() to avoid a brief flash of the default theme.
+			if (Preferences.AppTheme != ElementTheme.Default)
+			{
+				RequestedTheme = Preferences.AppTheme switch
+				{
+					ElementTheme.Light => ApplicationTheme.Light,
+					ElementTheme.Dark => ApplicationTheme.Dark,
+					_ => throw new NotImplementedException()
+				};
+			}
+
 			InitializeComponent();
 		}
 
@@ -43,7 +65,6 @@ namespace Aer
 		{
 			Debug.WriteLine("App OnLaunched");
 
-			Preferences.Load();
 			LocationManager.Load();
 
 			HandleLaunchArguments();

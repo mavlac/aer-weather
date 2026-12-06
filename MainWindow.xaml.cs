@@ -4,6 +4,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using System;
 using System.Diagnostics;
 using System.Linq;
@@ -35,6 +36,8 @@ namespace Aer
 		public MainWindow()
 		{
 			InitializeComponent();
+
+			SystemBackdrop = new MicaBackdrop();
 
 			this.Activated += MainWindow_Activated;
 			this.SizeChanged += MainWindow_SizeChanged;
