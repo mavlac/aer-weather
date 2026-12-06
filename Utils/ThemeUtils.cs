@@ -32,9 +32,14 @@ namespace Aer.Utils
 				{
 					ElementTheme.Dark => Theme.Dark,
 					ElementTheme.Light => Theme.Light,
-					_ => Application.Current.RequestedTheme == ApplicationTheme.Dark
-						 ? Theme.Dark
-						 : Theme.Light
+					ElementTheme.Default =>
+						WindowUtils.AppStartSystemTheme switch
+						{
+							ApplicationTheme.Dark => Theme.Dark,
+							ApplicationTheme.Light => Theme.Light,
+							_ => throw new System.NotImplementedException()
+						},
+					_ => throw new System.NotImplementedException()
 				};
 		}
 	}

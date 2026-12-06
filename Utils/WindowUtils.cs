@@ -16,11 +16,11 @@ namespace Aer.Utils
 		/// <summary>
 		/// Remember the system theme at startup, so when user changes the app theme, we can compare it with the system theme.
 		/// </summary>
-		internal static ApplicationTheme SystemStartTheme { get; private set; }
+		internal static ApplicationTheme AppStartSystemTheme { get; private set; }
 		/// <summary>
 		/// Remember the state of application start, so when accent color setting is changed, restart button can appear.
 		/// </summary>
-		internal static bool StartedUsingSystemAccentColor { get; private set; }
+		internal static bool AppStartedUsingSystemAccentColor { get; private set; }
 
 		public static AppWindow? GetAppWindow(Window window)
 		{
@@ -32,10 +32,10 @@ namespace Aer.Utils
 		internal static void Initialize()
 		{
 			// Save the system theme at startup
-			SystemStartTheme = App.Current.RequestedTheme;
+			AppStartSystemTheme = App.Current.RequestedTheme;
 
 			// Save the state of system accent color usage at startup
-			StartedUsingSystemAccentColor = Preferences.UseSystemAccentColor;
+			AppStartedUsingSystemAccentColor = Preferences.UseSystemAccentColor;
 		}
 
 		internal static void SetAppIcon(Window window)
@@ -114,7 +114,7 @@ namespace Aer.Utils
 				// User selection: Dark
 				ElementTheme.Dark => ElementTheme.Dark,
 				// User selection: System default, so we use the system theme saved at startup
-				ElementTheme.Default => SystemStartTheme switch
+				ElementTheme.Default => AppStartSystemTheme switch
 				{
 					ApplicationTheme.Light => ElementTheme.Light,
 					ApplicationTheme.Dark => ElementTheme.Dark,
@@ -175,7 +175,7 @@ namespace Aer.Utils
 
 			bool isDarkTheme =
 				Preferences.AppTheme == ElementTheme.Dark
-				|| Preferences.AppTheme == ElementTheme.Default && Application.Current.RequestedTheme == ApplicationTheme.Dark;
+				|| Preferences.AppTheme == ElementTheme.Default && AppStartSystemTheme == ApplicationTheme.Dark;
 
 			var lightGray = (Color)resources["AerAccentColorLightGray"];
 			var mediumGray = (Color)resources["AerAccentColorMediumGray"];

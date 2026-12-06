@@ -200,7 +200,7 @@ namespace Aer.Pages
 				{
 					Preferences.SetAccentColor(useSystemAccentColor);
 					
-					if (useSystemAccentColor != WindowUtils.StartedUsingSystemAccentColor)
+					if (useSystemAccentColor != WindowUtils.AppStartedUsingSystemAccentColor)
 					{
 						// Differs from the setting App started with
 						RestartAppButton.Visibility = Visibility.Visible;
