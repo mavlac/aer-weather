@@ -43,15 +43,6 @@ namespace Aer.Drawing
 			int extraHours = isWide ? (int)((width - defaultWidth) / 10f) : 0; // Each 20 points of width is an extra hour to show
 			hourly = hourly.Take(defaultHours + extraHours).ToList();
 
-			// Scan data
-			float minTemp = float.PositiveInfinity;
-			float maxTemp = float.NegativeInfinity;
-			foreach (var hourlyForecast in hourly)
-			{
-				minTemp = Math.Min(minTemp, (float)hourlyForecast.Temperature);
-				maxTemp = Math.Max(maxTemp, (float)hourlyForecast.Temperature);
-			}
-
 			// Colors
 			Color pageBackgroungColor; // Page background, when opaque and for text outlines
 			Color mainColor; // Temp line and labels
@@ -122,15 +113,25 @@ namespace Aer.Drawing
 			// Culture
 			var culture = CultureInfo.InvariantCulture;
 
-			// Scaling and Range
+			// Horizontal scaling
 			float hourWidth = width / (hourly.Count - 1);
-			
+
+			// Vertical scaling
 			// Paddings are to limit the chart spline within
 			float paddingBottom = Math.Max(100f, height * 0.33f);
 			float paddingTop = Math.Max(35f, (height - paddingBottom) * 0.22f);
-			// Total temperature tempRange
+			// Find min/max temperatures
+			float minTemp = float.PositiveInfinity;
+			float maxTemp = float.NegativeInfinity;
+			foreach (var hourlyForecast in hourly)
+			{
+				minTemp = Math.Min(minTemp, (float)hourlyForecast.Temperature);
+				maxTemp = Math.Max(maxTemp, (float)hourlyForecast.Temperature);
+			}
+			// Total temperature range, used to calculate how tall one degree is in pixels
 			float tempRange = maxTemp - minTemp;
 			if (tempRange < 0.1f) tempRange = 0.1f; // avoid division by zero
+			if (tempRange < 5f) tempRange = 5f; // avoid too small range, which would make the spline jump up and down too dramatically for small temperature changes
 			// How tall one degree is in pixels
 			float degreeHeight = (height - (paddingTop + paddingBottom)) / tempRange;
 			// Actual position of 0 °C based on data range
